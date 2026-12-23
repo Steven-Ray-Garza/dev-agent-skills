@@ -1,0 +1,50 @@
+name: Validate
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: validate (${{ matrix.os }}, py${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, windows-latest ]
+        python-version: [ "3.10", "3.12" ]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Validate skills
+        run: python -W error::ResourceWarning scripts/validate_skills.py .
+
+      - name: Validator help exits 0
+        run: python -W error::ResourceWarning scripts/validate_skills.py --help
+
+      - name: Workflow contract check
+        run: python -W error::ResourceWarning skills/gh-actions-deploy-hardening/scripts/workflow_contract.py .github/workflows/validate.yml
+
+      - name: ASCII and LF check
+        run: python -W error::ResourceWarning skills/zero-trust-pr-orchestrator/scripts/pr_gate.py text core-protocol.md README.md LICENSE .gitattributes scripts/validate_skills.py .github/workflows/validate.yml
+
+      - name: Smoke check pr_gate help
+        run: python -W error::ResourceWarning skills/zero-trust-pr-orchestrator/scripts/pr_gate.py --help
+
+      - name: Smoke check static_hygiene help
+        run: python -W error::ResourceWarning skills/frontend-postdeploy-qa/scripts/static_hygiene.py --help
+
+      - name: Smoke check cls_probe help
+        run: python -W error::ResourceWarning skills/frontend-postdeploy-qa/scripts/cls_probe.py --help
