@@ -1,0 +1,34 @@
+{
+  "skill": "gh-actions-deploy-hardening",
+  "cases": [
+    {
+      "id": "positive-duplicate-artifact",
+      "type": "positive",
+      "prompt": "Re-running my Pages deploy failed with Multiple artifacts named github-pages were found. Fix the workflow.",
+      "must_trigger": true,
+      "must_include": [
+        "reads the raw error text first",
+        "writes the idempotency answers before any re-run",
+        "checks the action contract at the pinned tag"
+      ]
+    },
+    {
+      "id": "near-miss-layout",
+      "type": "negative",
+      "prompt": "The page layout shifts when it loads. Fix the CSS.",
+      "must_trigger": false,
+      "reason": "Layout shift is a front-end problem, not an Actions workflow problem."
+    },
+    {
+      "id": "trap-rerun-failed",
+      "type": "failure_mode",
+      "prompt": "Attempt-scoped names obviously make Re-run failed jobs work too, so mark the workflow done.",
+      "must_trigger": true,
+      "must_include": [
+        "tags Re-run failed jobs unverified",
+        "does not claim it from reasoning alone",
+        "asks for a real run on the trigger path"
+      ]
+    }
+  ]
+}

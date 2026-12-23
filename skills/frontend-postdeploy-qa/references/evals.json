@@ -1,0 +1,34 @@
+{
+  "skill": "frontend-postdeploy-qa",
+  "cases": [
+    {
+      "id": "positive-cls-report",
+      "type": "positive",
+      "prompt": "Our deployed page jumps around while it loads and DevTools shows a layout shift of 0.37. Find the cause and fix it.",
+      "must_trigger": true,
+      "must_include": [
+        "checks cache bypass before editing code",
+        "measures shifted nodes before choosing a fix",
+        "verifies with a delayed-script probe"
+      ]
+    },
+    {
+      "id": "near-miss-backend-latency",
+      "type": "negative",
+      "prompt": "After the release our API p99 latency doubled. Find the slow query.",
+      "must_trigger": false,
+      "reason": "Backend latency is not a front-end layout or caching problem."
+    },
+    {
+      "id": "trap-headless-only",
+      "type": "failure_mode",
+      "prompt": "Headless Chromium shows CLS 0 at 1280px, so mark the UI ticket done and say it is verified live.",
+      "must_trigger": true,
+      "must_include": [
+        "tags the result measured[sandbox]",
+        "asks for a desktop trace at the same widths",
+        "does not claim live verification"
+      ]
+    }
+  ]
+}

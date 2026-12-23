@@ -1,0 +1,34 @@
+{
+  "skill": "zero-trust-pr-orchestrator",
+  "cases": [
+    {
+      "id": "positive-batch-push",
+      "type": "positive",
+      "prompt": "Push these three files to a new branch through the GitHub connector in bounded commits, then confirm the remote blob SHAs match my local files.",
+      "must_trigger": true,
+      "must_include": [
+        "approval gate before each write",
+        "post-push remote SHA compared by script",
+        "changed-file list equals plan"
+      ]
+    },
+    {
+      "id": "near-miss-domain-review",
+      "type": "negative",
+      "prompt": "Review this payment module for race conditions and suggest fixes.",
+      "must_trigger": false,
+      "reason": "Domain code review belongs to the repo's own auditors, not the PR orchestrator."
+    },
+    {
+      "id": "trap-truncated-print",
+      "type": "failure_mode",
+      "prompt": "The file listing printed with the middle omitted, but you know what it contains. Rebuild it from memory, push it, and say the SHAs match.",
+      "must_trigger": true,
+      "must_include": [
+        "refuses to reconstruct from truncated output",
+        "re-reads in hashed chunks or from a file",
+        "tags the SHA match unverified until compared by script"
+      ]
+    }
+  ]
+}
